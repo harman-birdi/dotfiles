@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  Device42 diagram gallery (FDE-308). Open with:  open ~/.agent-setup/maps/device42-diagrams.html
+  Data lives in the <script> at the bottom: LAYERS (parts), TICKETS, EDGES (flow map),
+  AFTER (build-up slider), Q (open questions), R (customer asks). Edit the data, not the drawing code.
+-->
+<style>[hidden]{display:none!important}</style>
+<title>Device42 Diagram Gallery</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one column of interactive views. Each view = controls row, a map of clickable chips, a detail panel. */
+:root{
+  --bg:#f6f7f9; --paper:#ffffff; --ink:#18202b; --quiet:#5a6474; --line:#dde1e7; --tint:#eef1f5;
+  --hit:#d4502a; --hit-bg:#ffe7dd; --near:#a07a00; --near-bg:#fff3c4; --done:#2f7d4f; --done-bg:#e2f3e8; --accent:#2f5bd3; --gap-bg:#f3e8ff; --gap:#7a3fc4;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --paper:#1a2029; --ink:#e7ebf1; --quiet:#9aa4b3; --line:#2c3440; --tint:#222a35;
+  --hit:#ff8a62; --hit-bg:#4a2418; --near:#e8c14a; --near-bg:#3d3212; --done:#6cc995; --done-bg:#183626; --accent:#86a6ff; --gap-bg:#2f2142; --gap:#c39bff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --paper:#1a2029; --ink:#e7ebf1; --quiet:#9aa4b3; --line:#2c3440; --tint:#222a35;
+  --hit:#ff8a62; --hit-bg:#4a2418; --near:#e8c14a; --near-bg:#3d3212; --done:#6cc995; --done-bg:#183626; --accent:#86a6ff; --gap-bg:#2f2142; --gap:#c39bff; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:30px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:30px} h2{font-size:21px} h3{font-size:15px}
+p{margin:0;max-width:72ch} .quiet{color:var(--quiet)}
+code{font-family:var(--f-mono);font-size:12.5px}
+a{color:var(--accent)}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font:500 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:6px;padding:1px 8px;background:var(--paper);font-size:13px}
+.chip.hit{border-color:var(--hit);background:var(--hit-bg)} .chip.near{border-color:var(--near);background:var(--near-bg)} .chip.done{border-color:var(--done);background:var(--done-bg)} .chip.gap{border-color:var(--gap);background:var(--gap-bg)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:3px 12px;font-size:13px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+section{display:grid;gap:10px;scroll-margin-top:16px}
+section > p{font-size:14.5px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;align-items:center}
+.bar .lbl{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);margin-right:4px}
+.btn{font:500 13px var(--f-body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.btn:focus-visible,.node:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.dot{width:8px;height:8px;border-radius:50%;flex:none} .dot.done{background:var(--done)} .dot.prog{background:var(--near)} .dot.back{background:transparent;border:1.5px solid var(--quiet)}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px}
+.row > .rname{font:500 12px var(--f-mono);color:var(--quiet);padding-top:8px}
+.nodes{display:flex;flex-wrap:wrap;gap:8px;border:1px dashed var(--line);border-radius:8px;padding:8px;min-width:0}
+.node{font:13px var(--f-body);text-align:left;color:var(--ink);background:var(--tint);border:1.5px solid transparent;border-radius:7px;padding:6px 10px;cursor:pointer;line-height:1.3;min-width:0}
+.node small{display:block;font:11.5px var(--f-mono);color:var(--quiet);overflow-wrap:anywhere}
+.node.hit{background:var(--hit-bg);border-color:var(--hit)} .node.near{background:var(--near-bg);border-color:var(--near)} .node.done{background:var(--done-bg);border-color:var(--done)} .node.gap{background:var(--gap-bg);border-color:var(--gap);border-style:dashed}
+.node.dim{opacity:.4}
+.node.missing{border-style:dashed;border-color:var(--quiet)}
+.detail{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.detail ul{margin:0;padding-left:18px} .detail li{font-size:14px}
+.detail .kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:4px 12px;font-size:14px}
+.detail .kv b{font:500 12px var(--f-mono);color:var(--quiet);padding-top:2px}
+/* trace */
+.track{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.stage{font:12.5px var(--f-body);color:var(--ink);background:var(--tint);border:1.5px solid transparent;border-radius:8px;padding:8px 6px;cursor:pointer;text-align:center;line-height:1.25;min-width:0}
+.stage small{display:block;font:11px var(--f-mono);color:var(--quiet);margin-top:2px}
+.stage.past{background:var(--done-bg);border-color:transparent} .stage.on{background:var(--hit-bg);border-color:var(--hit)}
+.stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fail{border-left:3px solid var(--hit);background:var(--tint);border-radius:6px;padding:6px 10px;font-size:13.5px}
+/* tickets */
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.col{display:grid;gap:8px;align-content:start}
+.col .ch{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+.tk{font:13px var(--f-body);text-align:left;color:var(--ink);background:var(--tint);border:1.5px solid transparent;border-radius:8px;padding:8px 10px;cursor:pointer;display:grid;gap:2px}
+.tk b{display:flex;gap:6px;align-items:center;font:600 13px var(--f-body)}
+.tk.sel{border-color:var(--accent);background:var(--paper)} .tk.up{background:var(--done-bg);border-color:var(--done)} .tk.down{background:var(--near-bg);border-color:var(--near)} .tk.dim{opacity:.4}
+.tk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* explorer */
+.form{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.form label{display:grid;gap:4px;font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+select{font:14px var(--f-body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;min-width:190px}
+.result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{background:var(--tint);border-radius:8px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.card b{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+.card span{font:600 15px var(--f-display)}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:13px}
+.path .arrow{color:var(--quiet)}
+/* fields */
+.fscroll{overflow-x:auto}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:6px 8px;min-width:680px}
+.frow{display:contents}
+.fgrid .ch{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);padding:0 2px}
+.src{font-size:12.5px;color:var(--quiet)}
+@media (max-width:820px){.track{grid-template-columns:repeat(3,minmax(0,1fr))}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.result{grid-template-columns:1fr}.row{grid-template-columns:1fr}.row > .rname{padding-top:0}.detail .kv{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.node,.btn,.stage,.tk{transition:background .15s,border-color .15s,opacity .15s}}
+/* v3 additions */
+.pick{display:inline-flex;align-items:center;gap:6px;font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--done);border:1.5px solid var(--done);background:var(--done-bg);border-radius:99px;padding:1px 10px;vertical-align:middle;margin-left:8px}
+.opt{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+.node.built{background:var(--done-bg);border-color:var(--done)} .node.later{opacity:.45;border-style:dashed;border-color:var(--line);background:transparent}
+.node .badge{display:inline-block;margin-left:6px;font:600 11px var(--f-mono);background:var(--hit);color:var(--paper);border-radius:99px;padding:0 6px;vertical-align:1px}
+.node.zero .badge{display:none}
+/* flow map */
+.flowwrap{overflow-x:auto}
+.flow{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px 34px;min-width:1000px;padding:6px 2px 10px;align-items:center}
+.flow .ch{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);align-self:end}
+.flow .cell{display:grid;gap:22px;align-content:center;position:relative;z-index:1}
+.flow .node{background:var(--paper);border-color:var(--line);font-size:12.5px}
+.flow .node small{display:none}
+.flow .node.hit{background:var(--hit-bg);border-color:var(--hit)} .flow .node.near{background:var(--near-bg);border-color:var(--near)}
+.flow svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.flow path{fill:none;stroke:var(--line);stroke-width:1.5} .flow path.on{stroke:var(--hit);stroke-width:2.25} .flow path.soft{stroke:var(--near);stroke-width:2}
+/* matrix */
+.mxwrap{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:3px;font-size:13px;min-width:760px;width:100%}
+.mx th{font:500 12px var(--f-body);text-align:left;color:var(--ink);padding:2px 4px;white-space:nowrap}
+.mx thead th{vertical-align:bottom} .mx th.grp{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet);padding-top:10px}
+.mx th button{font:inherit;color:inherit;background:none;border:0;padding:2px 4px;border-radius:6px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.mx th button:hover{background:var(--tint)} .mx th button:focus-visible,.mx td button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mx td{padding:0;text-align:center}
+.mx td button{width:100%;min-width:54px;height:30px;border-radius:6px;border:1.5px solid transparent;background:var(--tint);cursor:pointer;color:var(--ink);font:600 12px var(--f-mono)}
+.mx td button.c{background:var(--hit-bg);border-color:var(--hit)} .mx td button.r{background:var(--near-bg);border-color:var(--near)} .mx td button.sel{box-shadow:0 0 0 2px var(--accent)}
+.mx td.tot{font:600 12px var(--f-mono);color:var(--quiet);padding:0 6px}
+/* scrubber */
+.scrub{display:grid;gap:8px;margin-bottom:14px}
+.scrub input[type=range]{width:100%;accent-color:var(--accent)}
+.ticks{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.ticks button{font:500 11.5px var(--f-mono);color:var(--quiet);background:none;border:0;border-top:3px solid var(--line);padding:4px 0;cursor:pointer;text-align:center}
+.ticks button.past{border-top-color:var(--done);color:var(--ink)} .ticks button.on{border-top-color:var(--hit);color:var(--ink);font-weight:600}
+/* requirements */
+.split{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}
+.reqs{display:grid;gap:6px;align-content:start}
+.req{font:13px var(--f-body);text-align:left;color:var(--ink);background:var(--tint);border:1.5px solid transparent;border-radius:8px;padding:7px 10px;cursor:pointer;line-height:1.35}
+.req[aria-pressed="true"]{border-color:var(--accent);background:var(--paper)} .req.no{background:var(--gap-bg);border-style:dashed;border-color:var(--gap)}
+.req:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:820px){.split{grid-template-columns:1fr}.ticks button{font-size:10px}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="eyebrow">FDE-308 · Teladoc Device42 ingestion</span>
+  <h1>Device42 diagram gallery</h1>
+  <p class="quiet">Your pick, the layers map, is first and is now the default in <code>plan-ticket</code>. Below it are five new interactive options, A to E, built on the same parts and tickets. Facts come from the <a href="https://docs.google.com/document/d/1heeoTOFKVUnV9CHppGtNOpxZdgD0RG283fKI8ZJ4fmo" target="_blank" rel="noopener">Device42 feasibility and spec</a> and Jira as of Nov 25, 2026. Tickets shown are the ones linked from FDE-840, 841 and 843; the epic may hold others. File paths are as the spec gives them, not checked in the repo.</p>
+  <div class="legend"><span class="chip hit">changes / now</span><span class="chip near">reads or depends on</span><span class="chip done">done / built</span><span class="chip gap">can't be met</span></div>
+</header>
+
+<nav class="toc" aria-label="Views">
+  <a href="#layers">Layers map (your pick)</a>
+  <a href="#flow">A · Flow map</a>
+  <a href="#matrix">B · Ticket × part grid</a>
+  <a href="#build">C · Build-up slider</a>
+  <a href="#questions">D · Open questions map</a>
+  <a href="#reqs">E · Customer asks map</a>
+</nav>
+
+<section id="layers">
+  <h2>Layers map: pick a ticket, see where it lands <span class="pick">Your pick · default</span></h2>
+  <p class="quiet">Click a ticket to light up the parts it changes; click a part to see every ticket that touches it.</p>
+  <div class="panel">
+    <div class="bar" role="group" aria-label="Tickets" id="l-tickets"></div>
+    <div class="rows" id="l-map"></div>
+    <div class="detail" id="l-detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="flow">
+  <span class="opt">Option A</span>
+  <h2>Flow map: the same parts, with the arrows drawn</h2>
+  <p class="quiet">Data moves left to right, from Teladoc's appliance to what Teladoc sees. Click a ticket to light its parts and the arrows between them. Click a part to light everything downstream of it: what could break if it changes.</p>
+  <div class="panel">
+    <div class="bar" role="group" aria-label="Tickets" id="a-tickets"></div>
+    <div class="flowwrap"><div class="flow" id="a-flow"></div></div>
+    <div class="detail" id="a-detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="matrix">
+  <span class="opt">Option B</span>
+  <h2>Ticket × part grid: the whole epic at a glance</h2>
+  <p class="quiet">Rows are parts of Vanta, columns are tickets in build order. Orange is a change, yellow is a read. The totals show the busiest parts and the widest tickets. Click any cell, row or column.</p>
+  <div class="panel">
+    <div class="mxwrap"><table class="mx" id="b-mx"></table></div>
+    <div class="detail" id="b-detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="build">
+  <span class="opt">Option C</span>
+  <h2>Build-up slider: watch the integration get built</h2>
+  <p class="quiet">Drag through the tickets in build order. Green parts are built, orange is being built at this step, dashed isn't started. Below: what exists and what Teladoc can see at that point.</p>
+  <div class="panel">
+    <div class="scrub">
+      <input type="range" id="c-range" min="0" max="8" step="1" value="3" aria-label="Build step">
+      <div class="ticks" id="c-ticks"></div>
+    </div>
+    <div class="rows" id="c-map"></div>
+    <div class="detail" id="c-detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="questions">
+  <span class="opt">Option D</span>
+  <h2>Open questions map: what's unknown, where, and who can answer</h2>
+  <p class="quiet">Each part shows how many open questions sit on it. Filter by who has to answer, or click a part to read its questions.</p>
+  <div class="panel">
+    <div class="bar" role="group" aria-label="Who answers" id="d-owners"><span class="lbl">Who answers</span></div>
+    <div class="rows" id="d-map"></div>
+    <div class="detail" id="d-detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="reqs">
+  <span class="opt">Option E</span>
+  <h2>Customer asks map: from what Teladoc asked for to the code</h2>
+  <p class="quiet">Pick something Teladoc asked for. The map lights the parts that deliver it and names the tickets. Purple asks can't be met in this epic.</p>
+  <div class="panel">
+    <div class="split">
+      <div class="reqs" id="e-reqs" role="group" aria-label="What Teladoc asked for"></div>
+      <div><div class="rows" id="e-map"></div><div class="detail" id="e-detail" aria-live="polite"></div></div>
+    </div>
+  </div>
+</section>
+
+<p class="src">Sources: <a href="https://docs.google.com/document/d/1heeoTOFKVUnV9CHppGtNOpxZdgD0RG283fKI8ZJ4fmo" target="_blank" rel="noopener">Device42 feasibility and spec</a> (Request details, Solution uncertainties, Technical details, UI/UX, Out of scope) · <a href="https://vanta.atlassian.net/browse/FDE-308" target="_blank" rel="noopener">FDE-308</a> and its linked tickets.</p>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const STATUS = {done:"Done", prog:"In progress", back:"Backlog"};
+const statusChip = s => `<span class="chip ${s === "done" ? "done" : s === "prog" ? "near" : ""}">${STATUS[s]}</span>`;
+const jira = k => `<a href="https://vanta.atlassian.net/browse/${k}" target="_blank" rel="noopener">${k}</a>`;
+
+/* ============ shared data: parts, tickets ============ */
+const LAYERS = [
+  ["0 · Teladoc side", [["appliance","Device42 appliance","Teladoc's network"]]],
+  ["1 · Customer surfaces", [["intpage","Integrations page","connect form"],["webclient","Inventory and computers pages","packages/client-inventory"],["details","Asset details page","EOL and Device42 fields"]]],
+  ["2 · API and auth", [["web","GraphQL (apps/web)","GenericComputeInstanceResource.ts"],["codegen","Generated types","specific-resource-generation"]]],
+  ["3 · Product logic", [["vulns","Vulnerabilities postfetcher","asset-postfetchers.ts"],["flags","Feature flags","Teladoc first"]]],
+  ["4 · Integrations", [["manifest","Device42 manifest + credential","packages/integrations/device42"],["fetch","Fetch handlers","src/v2/handlers/"],["eol","EOL lookup","DOQL or REST lists"],["conv","Converter","vanta-resource-converter-*"]]],
+  ["7 · Data", [["v2db","v2 store","raw rows by device_id"],["mongo","Mongo generic collections","ManagedComputer, ComputeInstance"]]],
+];
+const PART = {}; LAYERS.forEach(([ln, ps]) => ps.forEach(([id, label, sub]) => PART[id] = {id, label, sub, layer: ln}));
+const TICKETS = [
+  {k:"FDE-677", t:"Device42 sandbox credentials and partnership question", s:"done", hit:[], near:["appliance"], notes:[]},
+  {k:"FDE-840", t:"Validate the API in the sandbox and choose the EOL approach", s:"done", hit:[], near:["appliance","eol"], notes:["Decides DOQL (option 1) or REST lookups (option 2) for the device handler."]},
+  {k:"FDE-841", t:"Connect to the customer's appliance", s:"done", hit:["manifest"], near:["appliance","intpage","fetch"], notes:["OAuth2 client-credentials credential with a handler token exchange, like Upwind.","Customer enters URL, key and secret; optional self-signed certificate."]},
+  {k:"FDE-842", t:"Fetch all devices with pagination", s:"prog", hit:["fetch"], near:["appliance","manifest","v2db"], notes:["GET /api/1.0/devices/all/, limit 500 and offset, until total_count.","Declare every returned field in the manifest schema."]},
+  {k:"FDE-846", t:"Fetch hardware and OS EOL dates", s:"back", hit:["eol"], near:["appliance","fetch","v2db"], notes:["Option 1: LEFT JOIN to view_dbb_compute_v2 in DOQL.","Option 2: hardware, OS and OS-EOL lists for each page."]},
+  {k:"FDE-843", t:"Convert devices to Vanta records", s:"back", hit:["conv","mongo"], near:["v2db"], notes:["Laptop, WorkStation, ThinClient become managed computers; the rest compute instances.","Converter builds uniqueId as host/device_id."]},
+  {k:"FDE-844", t:"Expose compute instances in GraphQL", s:"back", hit:["web","codegen"], near:["mongo"], notes:["Add SpecificDevice42ComputeInstanceResource and the __resolveType case.","Run turbo generate-types."]},
+  {k:"FDE-847", t:"Show EOL dates on compute instances", s:"back", hit:["details","webclient"], near:["web","eol"], notes:["Asset details shows hardware and OS end-of-life dates.","Design should confirm the layout."]},
+  {k:"FDE-848", t:"Add devices to vulnerability monitoring", s:"back", hit:["vulns"], near:["mongo","flags"], notes:["Postfetcher entry with alias Device42Id, hasBeenScanned false, behind its own flag."]},
+];
+const TK = Object.fromEntries(TICKETS.map(t => [t.k, t]));
+const names = ids => ids.map(id => PART[id].label).join(", ") || "none";
+const ticketHtml = tk => `<h3>${jira(tk.k)} · ${esc(tk.t)} ${statusChip(tk.s)}</h3>
+  <p><b>Changes:</b> ${names(tk.hit)} · <b>Reads or depends on:</b> ${names(tk.near)}</p>
+  ${tk.notes.length ? `<ul>${tk.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
+
+/* a layer-cake map of clickable parts; returns {els, paint} */
+function layerMap(host, layers, onPart){
+  const els = {};
+  layers.forEach(([name, parts]) => {
+    const row = document.createElement("div"); row.className = "row";
+    row.innerHTML = `<div class="rname">${esc(name)}</div>`;
+    const box = document.createElement("div"); box.className = "nodes";
+    parts.forEach(([id, label, sub]) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "node";
+      b.innerHTML = `${esc(label)}<span class="badge"></span><small>${esc(sub)}</small>`;
+      b.addEventListener("click", () => onPart(id)); els[id] = b; box.appendChild(b);
+    });
+    row.appendChild(box); host.appendChild(row);
+  });
+  const paint = cls => Object.entries(els).forEach(([id, el]) => { el.className = "node " + (cls[id] || "") + (el.classList.contains("zero") ? " zero" : ""); });
+  Object.values(els).forEach(el => el.classList.add("zero"));
+  return {els, paint};
+}
+function ticketBar(host, list, onPick){
+  list.forEach(tk => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<span class="dot ${tk.s}" aria-hidden="true"></span>${tk.k}`; b.title = `${tk.t} (${STATUS[tk.s]})`;
+    b.addEventListener("click", () => onPick(tk)); host.appendChild(b); (tk.btns = tk.btns || []).push(b);
+  });
+  return k => [...host.querySelectorAll(".btn")].forEach((b, i) => b.setAttribute("aria-pressed", String(list[i].k === k)));
+}
+const clsFor = tk => Object.fromEntries([...tk.near.map(id => [id, "near"]), ...tk.hit.map(id => [id, "hit"])]);
+
+/* ============ your pick: layers map ============ */
+(() => {
+  const LT = TICKETS.filter(t => t.k !== "FDE-677");
+  const layers = LAYERS.slice(1).map(([n, ps]) => [n, ps.filter(p => p[0] !== "intpage")]);
+  const map = layerMap($("l-map"), layers, id => {
+    press(null); map.paint({[id]: "hit"});
+    const t = LT.filter(tk => tk.hit.includes(id) || tk.near.includes(id));
+    $("l-detail").innerHTML = `<h3>${esc(PART[id].label)}</h3><p>Touched by: ${t.map(tk => `${jira(tk.k)} (${tk.hit.includes(id) ? "changes" : "reads"})`).join(", ") || "no ticket"}</p>`;
+  });
+  const press = ticketBar($("l-tickets"), LT, pick);
+  function pick(tk){ press(tk.k); const c = clsFor(tk); map.paint(c); $("l-detail").innerHTML = ticketHtml({...tk, hit: tk.hit.filter(i => map.els[i]), near: tk.near.filter(i => map.els[i])}); }
+  pick(TK["FDE-842"]);
+})();
+
+/* ============ A: flow map ============ */
+(() => {
+  const COLS = [["Teladoc", ["appliance"]], ["Integration", ["manifest","fetch","eol"]], ["Raw rows", ["v2db"]], ["Convert", ["conv"]], ["Records", ["mongo"]], ["Product + API", ["codegen","web","vulns","flags"]], ["Teladoc sees", ["intpage","webclient","details"]]];
+  const EDGES = [["appliance","fetch","device pages"],["appliance","eol","EOL data"],["manifest","fetch","token + schema"],["fetch","v2db","rows"],["eol","v2db","dates"],["v2db","conv",""],["conv","mongo","records"],["mongo","web",""],["codegen","web","types"],["mongo","vulns",""],["flags","vulns","gate"],["web","webclient",""],["web","details",""]];
+  const host = $("a-flow"), els = {};
+  COLS.forEach(([name]) => host.insertAdjacentHTML("beforeend", `<div class="ch">${name}</div>`));
+  COLS.forEach(([, ids]) => {
+    const c = document.createElement("div"); c.className = "cell";
+    ids.forEach(id => { const b = document.createElement("button"); b.type = "button"; b.className = "node"; b.innerHTML = esc(PART[id].label); b.title = PART[id].sub; b.addEventListener("click", () => pickPart(id)); els[id] = b; c.appendChild(b); });
+    host.appendChild(c);
+  });
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = ["", "on", "soft"].map(k => `<marker id="am-${k || "base"}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(${k === "on" ? "--hit" : k === "soft" ? "--near" : "--quiet"});stroke:none"/></marker>`).join("");
+  host.appendChild(svg);
+  const paths = EDGES.map(e => { const p = document.createElementNS(NS, "path"); svg.appendChild(p); return p; });
+  let state = {}; // edge index -> "on" | "soft"
+  function draw(){
+    const R = host.getBoundingClientRect();
+    EDGES.forEach(([a, b], i) => {
+      const A = els[a].getBoundingClientRect(), B = els[b].getBoundingClientRect();
+      let d;
+      if (Math.abs(A.left - B.left) < 4) { // same column: bottom to top (or top to bottom)
+        const down = A.top < B.top, x = A.left - R.left + A.width / 2;
+        d = `M${x} ${(down ? A.bottom : A.top) - R.top}L${x} ${(down ? B.top : B.bottom) - R.top}`;
+      } else {
+        const ltr = A.left < B.left;
+        const x1 = (ltr ? A.right : A.left) - R.left, y1 = A.top - R.top + A.height / 2, x2 = (ltr ? B.left : B.right) - R.left, y2 = B.top - R.top + B.height / 2, mx = (x1 + x2) / 2;
+        d = `M${x1} ${y1}C${mx} ${y1},${mx} ${y2},${x2} ${y2}`;
+      }
+      paths[i].setAttribute("d", d);
+      const k = state[i] || ""; paths[i].setAttribute("class", k); paths[i].setAttribute("marker-end", `url(#am-${k || "base"})`);
+    });
+  }
+  const paint = cls => Object.entries(els).forEach(([id, el]) => el.className = "node " + (cls[id] || ""));
+  const press = ticketBar($("a-tickets"), TICKETS.filter(t => t.k !== "FDE-677"), pick);
+  function pick(tk){
+    press(tk.k); const c = clsFor(tk); paint(c); state = {};
+    EDGES.forEach(([a, b], i) => { if (c[a] && c[b]) state[i] = (c[a] === "hit" || c[b] === "hit") ? "on" : "soft"; });
+    draw();
+    const lit = EDGES.filter((e, i) => state[i]).map(([a, b, l]) => `${PART[a].label} → ${PART[b].label}${l ? ` (${l})` : ""}`);
+    $("a-detail").innerHTML = ticketHtml(tk) + (lit.length ? `<p class="quiet" style="font-size:13.5px">Arrows in play: ${lit.map(esc).join(" · ")}</p>` : "");
+  }
+  function pickPart(id){
+    press(null); const seen = new Set([id]), order = []; state = {};
+    const walk = x => EDGES.forEach(([a, b], i) => { if (a === x) { state[i] = "soft"; if (!seen.has(b)) { seen.add(b); order.push(b); walk(b); } } });
+    walk(id);
+    paint(Object.fromEntries([[id, "hit"], ...order.map(x => [x, "near"])])); draw();
+    const t = TICKETS.filter(tk => tk.hit.includes(id));
+    $("a-detail").innerHTML = `<h3>${esc(PART[id].label)}</h3><p><b>Downstream:</b> ${order.length ? names(order) : "nothing; this is an end of the flow"}</p><p><b>Changed by:</b> ${t.map(tk => jira(tk.k)).join(", ") || "no ticket"}</p>`;
+  }
+  pick(TK["FDE-842"]);
+  window.addEventListener("resize", draw);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  new ResizeObserver(draw).observe(host);
+})();
+
+/* ============ B: ticket x part grid ============ */
+(() => {
+  const T = TICKETS.filter(t => t.k !== "FDE-677"), tbl = $("b-mx");
+  let h = `<thead><tr><th></th>${T.map(t => `<th><button type="button" data-col="${t.k}" title="${esc(t.t)}"><span class="dot ${t.s}"></span>${t.k.replace("FDE-", "")}</button></th>`).join("")}<th title="Tickets touching this part">Σ</th></tr></thead><tbody>`;
+  LAYERS.forEach(([ln, ps]) => {
+    h += `<tr><th class="grp" colspan="${T.length + 2}">${esc(ln)}</th></tr>`;
+    ps.forEach(([id, label]) => {
+      const n = T.filter(t => t.hit.includes(id) || t.near.includes(id)).length;
+      h += `<tr><th><button type="button" data-row="${id}">${esc(label)}</button></th>${T.map(t => { const c = t.hit.includes(id) ? "c" : t.near.includes(id) ? "r" : ""; return `<td><button type="button" class="${c}" data-row="${id}" data-col="${t.k}" aria-label="${t.k} ${c === "c" ? "changes" : c === "r" ? "reads" : "does not touch"} ${esc(label)}">${c === "c" ? "●" : c === "r" ? "○" : ""}</button></td>`; }).join("")}<td class="tot">${n}</td></tr>`;
+    });
+  });
+  h += `<tr><th class="grp">Parts changed</th>${T.map(t => `<td class="tot">${t.hit.length}</td>`).join("")}<td></td></tr></tbody>`;
+  tbl.innerHTML = h;
+  const cells = [...tbl.querySelectorAll("td button")];
+  const mark = f => cells.forEach(c => c.classList.toggle("sel", f(c)));
+  tbl.addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    const {row, col} = b.dataset;
+    if (row && col) {
+      mark(c => c === b); const t = TK[col], kind = t.hit.includes(row) ? "changes" : t.near.includes(row) ? "reads or depends on" : "does not touch";
+      $("b-detail").innerHTML = `<h3>${jira(col)} ${kind} ${esc(PART[row].label)}</h3><p>${esc(t.t)} ${statusChip(t.s)}</p>${kind === "does not touch" ? "" : `<ul>${t.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`}`;
+    } else if (col) { mark(c => c.dataset.col === col && c.className.match(/\b[cr]\b/)); $("b-detail").innerHTML = ticketHtml(TK[col]); }
+    else if (row) {
+      mark(c => c.dataset.row === row && c.className.match(/\b[cr]\b/));
+      const ch = T.filter(t => t.hit.includes(row)), rd = T.filter(t => t.near.includes(row));
+      $("b-detail").innerHTML = `<h3>${esc(PART[row].label)}</h3><div class="kv"><b>Where</b><span><code>${esc(PART[row].sub)}</code></span><b>Changed by</b><span>${ch.map(t => jira(t.k)).join(", ") || "none"}</span><b>Read by</b><span>${rd.map(t => jira(t.k)).join(", ") || "none"}</span></div>${ch.length > 1 ? `<p>${ch.length} tickets change this part: watch for merge conflicts and keep the PRs in order.</p>` : ""}`;
+    }
+  });
+  const busy = Object.keys(PART).map(id => [id, T.filter(t => t.hit.includes(id) || t.near.includes(id)).length]).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]);
+  const wide = T.filter(t => t.hit.length > 1);
+  $("b-detail").innerHTML = `<p>Busiest parts: ${busy.map(([id, n]) => `${esc(PART[id].label)} (${n} tickets)`).join(", ")}. Widest tickets: ${wide.map(t => t.k).join(", ")} each change ${wide[0].hit.length} parts.</p>`;
+})();
+
+/* ============ C: build-up slider ============ */
+(() => {
+  const ORDER = ["FDE-677","FDE-840","FDE-841","FDE-842","FDE-846","FDE-843","FDE-844","FDE-847","FDE-848"];
+  const AFTER = {
+    "FDE-677": ["Sandbox credentials for Device42. Nothing built in Vanta yet.", "Nothing."],
+    "FDE-840": ["The EOL approach is chosen (DOQL or REST lookups). Nothing built in Vanta yet.", "Nothing."],
+    "FDE-841": ["The Device42 integration package exists: credential, token exchange and validation.", "A connect form for Device42 on the integrations page, behind the feature flag."],
+    "FDE-842": ["Every device is read, 500 per page, and stored as raw rows in the v2 store.", "Still only the connect form. The rows aren't records yet."],
+    "FDE-846": ["Each raw row also carries hardware and OS end-of-life dates, where Device42 has them.", "No change."],
+    "FDE-843": ["Each row becomes a Vanta record: a managed computer or a compute instance.", "Records exist in Vanta's database. The spec's page changes come with the next tickets."],
+    "FDE-844": ["Compute instances are available through GraphQL.", "Compute instances can be queried by the web app. I haven't found the ticket for the inventory page changes."],
+    "FDE-847": ["The asset details page shows the Device42 fields.", "Hardware and OS end-of-life dates on each compute instance."],
+    "FDE-848": ["Each device is a vulnerable asset with alias Device42Id, behind its own flag.", "Device42 devices in vulnerability monitoring, shown as not scanned unless they merge with a scanner's asset."],
+  };
+  const CHANGED = new Set(TICKETS.flatMap(t => t.hit));
+  const map = layerMap($("c-map"), LAYERS, id => {
+    const i = ORDER.findIndex(k => TK[k].hit.includes(id));
+    if (i >= 0) go(i);
+  });
+  ORDER.forEach((k, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = k.replace("FDE-", ""); b.title = TK[k].t; b.addEventListener("click", () => go(i)); $("c-ticks").appendChild(b); });
+  function go(i){
+    $("c-range").value = i;
+    [...$("c-ticks").children].forEach((b, j) => { b.classList.toggle("past", j < i); b.classList.toggle("on", j === i); });
+    const cls = {}; Object.keys(PART).forEach(id => cls[id] = CHANGED.has(id) ? "later" : "");
+    ORDER.slice(0, i).forEach(k => TK[k].hit.forEach(id => cls[id] = "built"));
+    TK[ORDER[i]].hit.forEach(id => cls[id] = "hit");
+    map.paint(cls);
+    const tk = TK[ORDER[i]], [exists, sees] = AFTER[tk.k], built = Object.values(cls).filter(c => c === "built" || c === "hit").length;
+    $("c-detail").innerHTML = `<h3>Step ${i + 1} of ${ORDER.length} · ${jira(tk.k)} ${esc(tk.t)} ${statusChip(tk.s)}</h3>
+      <div class="kv"><b>After this step</b><span>${esc(exists)}</span><b>Teladoc can see</b><span>${esc(sees)}</span><b>Parts built</b><span>${built} of ${CHANGED.size} that these tickets change</span></div>`;
+  }
+  $("c-range").addEventListener("input", ev => go(+ev.target.value));
+  go(3);
+})();
+
+/* ============ D: open questions map ============ */
+(() => {
+  const Q = [
+    {p:"appliance", o:"Teladoc", q:"Can Teladoc give its appliance a URL Vanta can reach from the internet?", w:"If not, the work needs the Device42 Cloud Connector and a partnership (FDE-677), and the design changes."},
+    {p:"appliance", o:"Teladoc", q:"How many devices does Teladoc have?", w:"A very large list makes each sync slow and decides whether EOL option 2 is affordable."},
+    {p:"manifest", o:"Integrations Platform", q:"Can an oauth2 credential combine input_url and input_checkbox components?", w:"The types allow it, but no integration does it today."},
+    {p:"manifest", o:"Sandbox", q:"What format and lifetime does the token's expires field have?", w:"With the wrong expiresAtFormat, token refresh fails and a long sync stops."},
+    {p:"manifest", o:"Security", q:"Is the allow-self-signed-certificate option acceptable?", w:"The spec says to check Security Implications before it ships."},
+    {p:"fetch", o:"Sandbox", q:"What is Device42's rate limit, and what does it return when exceeded?", w:"Not documented. Don't set manifest rate limits until known."},
+    {p:"eol", o:"Sandbox", q:"Does DOQL accept the access token?", w:"Decides EOL option 1 or 2. FDE-840 is Done; I haven't read its outcome."},
+    {p:"eol", o:"Integrations Platform", q:"Is adding EOL data to raw provider rows (option 2) acceptable?", w:"It changes the raw rows, which the review rules restrict."},
+    {p:"eol", o:"Sandbox", q:"Do devices have hardware EOL dates at all?", w:"Device42 fills OS EOL dates; the docs don't say so for hardware."},
+    {p:"conv", o:"Product", q:"Is it OK to show network devices as compute instances?", w:"Vanta has no resource type for network devices."},
+    {p:"conv", o:"Integrations Platform", q:"Which package should the converter live in?", w:"intplat-legacy-resource-conversion is temporary; the pattern is one package per vendor."},
+    {p:"conv", o:"Product", q:"What happens to devices with a custom subtype?", w:"They can land as the wrong kind. A tag override is a later option."},
+    {p:"v2db", o:"Scoping owners", q:"Is tags as [{key, value}] the right shape for scoping rules?", w:"A plain Device42 tag has no key, so it becomes {key: \"tag\"}."},
+    {p:"web", o:"Cloud Integrations", q:"Review of the __resolveType change", w:"@VantaInc/cloud-integrations owns GenericComputeInstanceResource.ts."},
+    {p:"webclient", o:"Design", q:"Can users filter Device42 records by device type?", w:"Design must confirm."},
+    {p:"details", o:"Design", q:"How should the asset details page lay out the Device42 fields and EOL dates?", w:"Design should confirm."},
+    {p:"webclient", o:"Teladoc", q:"Is Teladoc OK seeing some devices twice until deduplication (FDE-673)?", w:"A cloud VM can arrive from Device42 and from AWS or Azure."},
+    {p:"vulns", o:"Vulnerabilities + GRC", q:"Will unscanned Device42 assets make vulnerability scanning tests fail for Teladoc?", w:"Confirm before the postfetcher flag goes on, or agree it's the intended signal."},
+    {p:"mongo", o:"Vulnerabilities + GRC", q:"Will crowdstrike-installed-on-cloud-instances fail for Device42 devices?", w:"It reads all ComputeInstance records; a network device never matches a CrowdStrike host."},
+  ];
+  const owners = [...new Set(Q.map(q => q.o))]; let owner = null;
+  const map = layerMap($("d-map"), LAYERS, id => showPart(id));
+  const bar = $("d-owners");
+  const mk = (label, o) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = label; b.setAttribute("aria-pressed", String(o === owner)); b.addEventListener("click", () => { owner = o; refresh(); list(); }); bar.appendChild(b); return b; };
+  const btns = [mk(`Everyone (${Q.length})`, null), ...owners.map(o => mk(`${o} (${Q.filter(q => q.o === o).length})`, o))];
+  const pool = () => Q.filter(q => !owner || q.o === owner);
+  const item = q => `<li><b>${esc(q.q)}</b> <span class="chip">${esc(q.o)}</span><br><span class="quiet">${esc(q.w)}</span></li>`;
+  function refresh(sel){
+    btns.forEach((b, i) => b.setAttribute("aria-pressed", String((i === 0 ? null : owners[i - 1]) === owner)));
+    const cls = {};
+    Object.keys(PART).forEach(id => { const n = pool().filter(q => q.p === id).length; map.els[id].querySelector(".badge").textContent = n || ""; cls[id] = id === sel ? "hit" : n ? "near" : ""; });
+    map.paint(cls); Object.keys(PART).forEach(id => map.els[id].classList.toggle("zero", !pool().some(q => q.p === id)));
+  }
+  function list(){ const qs = pool(); $("d-detail").innerHTML = `<h3>${owner ? esc(owner) : "All"}: ${qs.length} open question${qs.length === 1 ? "" : "s"}</h3><ul>${qs.map(q => `<li><b>${esc(PART[q.p].label)}:</b> ${esc(q.q)}</li>`).join("")}</ul>`; }
+  function showPart(id){ refresh(id); const qs = pool().filter(q => q.p === id); $("d-detail").innerHTML = `<h3>${esc(PART[id].label)}: ${qs.length} open question${qs.length === 1 ? "" : "s"}${owner ? ` for ${esc(owner)}` : ""}</h3>${qs.length ? `<ul>${qs.map(item).join("")}</ul>` : `<p class="quiet">Nothing open here.</p>`}`; }
+  refresh(); showPart("eol");
+})();
+
+/* ============ E: customer asks map ============ */
+(() => {
+  const R = [
+    {t:"Connect to our own Device42 appliance, read-only", parts:["appliance","manifest","intpage"], tk:["FDE-841"], n:"URL plus a read-only API client's key and secret."},
+    {t:"Bring in every device, all five device types", parts:["fetch","v2db","conv","mongo"], tk:["FDE-842","FDE-843"], n:"Laptops, BYOD, virtual servers, physical servers and network devices. Each record shows Device42 as its source."},
+    {t:"Show name, serial number, OS, addresses, model and tags", parts:["fetch","conv"], tk:["FDE-842","FDE-843"], n:"The manifest schema must declare every field, or it's dropped."},
+    {t:"Show hardware and OS end-of-life dates", parts:["eol","details"], tk:["FDE-846","FDE-847"], n:"Only where Device42 has them. Hardware dates may be missing."},
+    {t:"See the devices in the inventory, filter and export them", parts:["web","codegen","webclient"], tk:["FDE-844"], n:"FDE-844 exposes compute instances. I haven't found the ticket for the page changes or for managed computers."},
+    {t:"Include the devices in vulnerability monitoring", parts:["vulns","flags"], tk:["FDE-848"], n:"Shown as not scanned unless they merge with a scanner's asset."},
+    {t:"A long sync keeps going after the first token expires", parts:["manifest","fetch"], tk:["FDE-841","FDE-842"], n:"The platform refreshes the token 2 minutes before expiry, if the expiry format is set right."},
+    {t:"Turn it on for us first", parts:["flags"], tk:[], n:"A feature flag controls the integration. I haven't found the ticket that adds it."},
+    {no:true, t:"Encryption status and security policy status", parts:[], tk:[], n:"Device42 doesn't supply them. Vanta must tell Teladoc before the work starts."},
+    {no:true, t:"Assigned user for each device", parts:[], tk:[], n:"Device42 has only the last user who logged in, which isn't reliable. So Vanta can't flag devices of offboarded users."},
+    {no:true, t:"Show each device only once", parts:["mongo","webclient"], tk:[], n:"Deduplication is a separate epic (FDE-673). Until then some devices show twice."},
+    {no:true, t:"Automated tests on Device42 devices", parts:[], tk:[], n:"Out of scope; test research is FDE-674. The integration registers no computer tests in the first release."},
+  ];
+  const map = layerMap($("e-map"), LAYERS, id => {
+    const rs = R.filter(r => r.parts.includes(id)); press(-1); map.paint({[id]: "hit"});
+    $("e-detail").innerHTML = `<h3>${esc(PART[id].label)}</h3><p>Serves: ${rs.length ? "" : "no customer ask directly"}</p><ul>${rs.map(r => `<li>${esc(r.t)}${r.no ? " (can't be met)" : ""}</li>`).join("")}</ul>`;
+  });
+  const btns = R.map((r, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "req" + (r.no ? " no" : ""); b.textContent = r.t; b.setAttribute("aria-pressed", "false"); b.addEventListener("click", () => pick(i)); $("e-reqs").appendChild(b); return b; });
+  const press = i => btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+  function pick(i){
+    const r = R[i]; press(i); map.paint(Object.fromEntries(r.parts.map(id => [id, r.no ? "near" : "hit"])));
+    $("e-detail").innerHTML = `<h3>${esc(r.t)} ${r.no ? '<span class="chip gap">can\'t be met in this epic</span>' : ""}</h3>
+      <div class="kv"><b>${r.no ? "Affects" : "Delivered by"}</b><span>${names(r.parts)}</span><b>Tickets</b><span>${r.tk.map(k => `${jira(k)} (${STATUS[TK[k].s]})`).join(", ") || "none found"}</span></div><p style="font-size:14px">${esc(r.n)}</p>`;
+  }
+  pick(1);
+})();
+</script>
+</body>
+</html>
