@@ -15,10 +15,12 @@ claude/skills/plan-ticket/       Jira key → research → 3-5 questions → PLA
   references/plan-template.md    the fixed plan sections
   references/diagram-cookbook.md which diagram answers which question, with examples
   scripts/check-plan.py          verifier: sections, placeholders, diagrams render (--render)
+claude/skills/review-mock-integration-prs/  track and agent-review the open mock data / mock integration PRs
 claude/skills/share-to-drive/    upload a plan or write-up to Google Docs with gsync, pull comments back
 bin/plan-for-drive.py            Drive copy of a plan: the interactive map becomes tables
 claude/agents/plan-reviewer.md   Sonnet subagent, no context, reviews a plan in the same session
 claude/output-styles/fde.md      reply format for every session (answer first, labels, TL;DR)
+hooks/guard-slack.py             Slack guard: posts need your approval, drafts and reads are fine
 plugins.txt                      team plugins to enable on every box (fde, …)
 bin/enable-plugins.sh            enables plugins.txt at user scope (run by install.sh on Ona)
 bin/skills-catalog.py            lists every skill/plugin/subagent (behind `ws skills <box>`)
@@ -135,6 +137,12 @@ In the session: "share the FDE-842 plan to Drive, folder <name>". The `share-to-
 a Drive copy (the interactive map becomes tables), asks before uploading, and uploads with gsync.
 Later: "pull the comments on the FDE-842 doc" brings reviewers' comments back into the plan.
 If gsync says you are not logged in: `npx gsync auth login` from an editor terminal on that box.
+
+### Slack: drafts only
+Agents never post, reply or react in Slack as you. They write drafts (in the reply, or as an
+unsent Slack draft) for you to edit and send. The rule is in `claude/output-styles/fde.md`, and
+`hooks/guard-slack.py` enforces it in every session: Slack write tools stop and ask you first
+(refused in headless runs), and posting to Slack from the shell is blocked. Reading Slack is fine.
 
 ### What skills do I have?
 ```sh

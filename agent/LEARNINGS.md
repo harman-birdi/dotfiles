@@ -17,3 +17,5 @@ Review this monthly. Promote anything that would help the team into the `fde` pl
 - 2026-11-25 Diagram preference is now two views of one `layersmap` block: layers map + flow map. Tickets and the diagram must agree: check-plan.py fails a plan (or a feasibility ticket map, --map-only) where they do not. Feasibility skill now maps Option A tickets before drafting.
 - 2026-11-25 Saved the Vanta system map in maps/ (`ws map`).
 - 2026-11-25 Added gsync: share-to-drive skill (ask first, Drive copy turns the interactive map into tables), gsync plugin in plugins.txt (name unconfirmed).
+- 2026-12-01 Never speak for Harman in Slack: rule in the fde output style + guard-slack.py PreToolUse hook (writes ask, shell posts denied, drafts and reads allowed).
+- 2026-12-02 Added review-mock-integration-prs skill (from Osvi's version): login from `gh api user`, approval gate before every gh pr review/comment, stop if the shared tracker is missing.

@@ -112,6 +112,26 @@ else
   log "python3 not found; skipped SessionStart hook setup"
 fi
 
+# 5b. Never speak for Harman in Slack: a PreToolUse hook makes every Slack post/reply/reaction
+#     ask him first (drafts and reads are allowed) and blocks posting to Slack from the shell.
+#     Runs on the Mac and on Ona, in every session, headless runs included.
+GUARD_CMD='python3 "$HOME/.agent-setup/hooks/guard-slack.py"'
+if command -v python3 >/dev/null 2>&1; then
+  python3 - "$SETTINGS" "$GUARD_CMD" <<'PY' || log "could not add the Slack guard to $SETTINGS; see README"
+import json, os, sys
+path, cmd = sys.argv[1], sys.argv[2]
+data = json.load(open(path)) if os.path.exists(path) and open(path).read().strip() else {}
+groups = data.setdefault("hooks", {}).setdefault("PreToolUse", [])
+if not any(h.get("command") == cmd for g in groups for h in g.get("hooks", [])):
+    groups.append({"matcher": "Bash|mcp__.*", "hooks": [{"type": "command", "command": cmd, "timeout": 10}]})
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(data, f, indent=2); f.write("\n")
+    os.replace(tmp, path)
+    print("[agent-setup] added the Slack guard hook to " + path)
+PY
+fi
+
 # 6. Keep the Claude app's per-box helper state OFF the shared EFS home.
 #    ~/.claude is shared across all boxes (EFS/NFS), but ~/.claude/remote holds the desktop
 #    app's helper server, run tokens and session list for ONE box. Sharing it made new boxes
