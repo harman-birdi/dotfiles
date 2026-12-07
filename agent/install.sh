@@ -173,11 +173,13 @@ path = sys.argv[1]
 data = json.load(open(path)) if os.path.exists(path) and open(path).read().strip() else {}
 if not data.get("outputStyle"):
     data["outputStyle"] = "fde"
+if not data.get("model"):
+    data["model"] = "opus"   # main session plans and orchestrates on Opus; helpers pick their own model
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
         json.dump(data, f, indent=2); f.write("\n")
     os.replace(tmp, path)
-    print("[agent-setup] set the default output style to fde")
+    print("[agent-setup] set the default output style to fde / main model to opus")
 PY
 fi
 

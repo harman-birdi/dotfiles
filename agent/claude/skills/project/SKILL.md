@@ -31,7 +31,8 @@ unless I say the team should see it.
    If it started `just post-pull`, wait for `EXIT=0` in its log before builds or tests.
 2. Read `PROJECT.md`, then `git log --oneline -15` and `git status`.
 3. Give me a 3-line status: what is done, what is next, and what is blocked.
-4. Continue from "Next".
+4. Continue from "Next". If the next work is steps of a plan in `~/.claude/fde-plans/`, use the
+   `build-from-plan` skill (Sonnet implements, Opus reviews and tests).
 
 ## While you work
 

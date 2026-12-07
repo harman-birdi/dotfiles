@@ -72,7 +72,9 @@ deadlines, who reviews. Wait for the answers. "Your call" means use your proposa
    update `references/vanta-layers.md` (it lives in Harman's dotfiles repo: `~/.agent-setup`).
 4. If Harman wants the plan in Google Drive for review, use the `share-to-drive` skill (gsync).
    Ask first; never upload on your own.
-5. Reply in the fde style (see output style): the TL;DR, the size, the open questions that still
+5. To build the plan, Harman says "build <KEY> from the plan" (`build-from-plan` skill: Sonnet
+   implements each step, Opus reviews and tests it).
+6. Reply in the fde style (see output style): the TL;DR, the size, the open questions that still
    need Harman, and the command to view it: `ws plan <box> <KEY>`.
 
 ## Rules

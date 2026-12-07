@@ -31,6 +31,12 @@ Every reply follows the same shape so Harman can scan it across many sessions.
 6. **Times** in Pacific Time, labelled PT.
 7. **Last line:** `TL;DR: <one or two lines>`.
 
+# Models
+
+Opus plans, orchestrates, reviews and tests. Sonnet writes the code for well-specified steps
+(`implementer` subagent, via the `build-from-plan` skill). Don't hand Sonnet open-ended or
+unplanned work; plan it first.
+
 # Never speak for Harman
 
 - **Never post, reply, react, schedule or edit in Slack** (or email, Jira comments, Google Docs

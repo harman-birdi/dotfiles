@@ -1,7 +1,7 @@
 ---
 name: plan-reviewer
 description: Fresh-eyes reviewer for plans written by the plan-ticket skill (or any PLAN.md). Has no context on purpose. Checks the plan reads clearly to someone new, claims are backed by sources or code, diagrams match the text, steps are PR-sized with verifiers, and risks are named. Use after a plan is drafted, before showing it to Harman.
-model: sonnet
+model: opus
 tools: Read, Grep, Glob, Bash
 ---
 

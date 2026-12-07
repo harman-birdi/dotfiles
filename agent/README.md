@@ -18,7 +18,11 @@ claude/skills/plan-ticket/       Jira key → research → 3-5 questions → PLA
 claude/skills/review-mock-integration-prs/  track and agent-review the open mock data / mock integration PRs
 claude/skills/share-to-drive/    upload a plan or write-up to Google Docs with gsync, pull comments back
 bin/plan-for-drive.py            Drive copy of a plan: the interactive map becomes tables
-claude/agents/plan-reviewer.md   Sonnet subagent, no context, reviews a plan in the same session
+claude/agents/implementer.md     Sonnet: writes the code for one plan step, runs its verifier
+claude/agents/code-reviewer.md   Opus: reviews and tests each step, PASS or FIX
+claude/skills/build-from-plan/   build a plan step by step: Sonnet implements, Opus reviews, max 2 fix rounds
+maps/build-workflow.html         diagram of the plan → build → review workflow
+claude/agents/plan-reviewer.md   Opus subagent, no context, reviews a plan in the same session
 claude/output-styles/fde.md      reply format for every session (answer first, labels, TL;DR)
 hooks/guard-slack.py             Slack guard: posts need your approval, drafts and reads are fine
 plugins.txt                      team plugins to enable on every box (fde, …)
@@ -143,6 +147,12 @@ Agents never post, reply or react in Slack as you. They write drafts (in the rep
 unsent Slack draft) for you to edit and send. The rule is in `claude/output-styles/fde.md`, and
 `hooks/guard-slack.py` enforces it in every session: Slack write tools stop and ask you first
 (refused in headless runs), and posting to Slack from the shell is blocked. Reading Slack is fine.
+
+### Build a ticket from its plan (Opus plans, Sonnet codes, Opus reviews)
+In the session, after `/plan-ticket FDE-123`: "build FDE-123 from the plan". For each step, a Sonnet
+`implementer` writes the code and an Opus `code-reviewer` reviews and tests it (max 2 fix rounds,
+then it asks you). Passed steps are committed locally; you push. Same session, no new ones.
+Diagram: `open ~/.agent-setup/maps/build-workflow.html`.
 
 ### What skills do I have?
 ```sh
