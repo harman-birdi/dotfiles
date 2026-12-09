@@ -1,0 +1,19 @@
+agent/claude/output-styles/fde.md
+  s_9694025eba4038::t_b0ddc8479555e0 33-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "604940fbdf0dd938e973a814c5b501c121af92a9",
+  "prompts": {},
+  "sessions": {
+    "s_9694025eba4038": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_9694025eba4038",
+        "model": "unknown"
+      },
+      "human_author": "harman-birdi <harman.birdi@vanta.com>"
+    }
+  }
+}
