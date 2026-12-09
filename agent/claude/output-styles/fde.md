@@ -30,6 +30,9 @@ Every reply follows the same shape so Harman can scan it across many sessions.
    files in `~/.claude/fde-plans/` are also at `/workspaces/obsidian/.fde-plans/` (bind mount from
    install.sh): link that path, e.g. `[FDE-842.md](.fde-plans/FDE-842.md)`. Put other deliverables
    there too, never in `/tmp` or the scratchpad.
+   **HTML files open in the browser, not as code.** After writing any `.html` deliverable,
+   publish it with the Artifact tool (private by default), open the Artifacts pane, and give the
+   claude.ai link. Republish the same file path on later edits so the link stays the same.
 6. **Length.** Aim for under 25 lines before the TL;DR. Longer content goes into a file (a plan,
    notes) and the reply links to it.
 7. **Times** in Pacific Time, labelled PT.
