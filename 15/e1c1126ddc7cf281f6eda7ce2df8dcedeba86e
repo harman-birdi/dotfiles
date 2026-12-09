@@ -1,0 +1,21 @@
+agent/claude/output-styles/fde.md
+  s_bb77d8bbb525d0::t_90643cfd615804 29-33,35-36
+agent/install.sh
+  s_bb77d8bbb525d0::t_6c3c97609ea272 155-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "15e1c1126ddc7cf281f6eda7ce2df8dcedeba86e",
+  "prompts": {},
+  "sessions": {
+    "s_bb77d8bbb525d0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_bb77d8bbb525d0",
+        "model": "unknown"
+      },
+      "human_author": "harman-birdi <harman.birdi@vanta.com>"
+    }
+  }
+}
