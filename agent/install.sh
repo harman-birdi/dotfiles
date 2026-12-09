@@ -152,6 +152,22 @@ if [ "${IS_ON_ONA:-}" = "true" ] || [ -d /workspaces ] || [ -f /etc/profile.d/on
   fi
 fi
 
+# 6b. Make plans openable in the Claude app's file pane (Ona only). The pane only opens real
+#     paths inside the session's folder and resolves symlinks, so ~/.claude/fde-plans (on EFS)
+#     is refused. A bind mount shows the same EFS folder at /workspaces/obsidian/.fde-plans.
+#     Git-excluded locally so plans can never be committed. Lost on reboot; re-run on start.
+REPO_DIR=/workspaces/obsidian
+if [ -d "$REPO_DIR/.git" ] && [ -d "$CLAUDE_DIR/fde-plans" ] && command -v mountpoint >/dev/null 2>&1; then
+  grep -qxF ".fde-plans/" "$REPO_DIR/.git/info/exclude" 2>/dev/null \
+    || { printf '.fde-plans/\n' >> "$REPO_DIR/.git/info/exclude"; log "git-excluded .fde-plans/"; }
+  mkdir -p "$REPO_DIR/.fde-plans"
+  if ! mountpoint -q "$REPO_DIR/.fde-plans"; then
+    sudo -n mount --bind "$(readlink -f "$CLAUDE_DIR/fde-plans")" "$REPO_DIR/.fde-plans" \
+      && log "mounted plans at $REPO_DIR/.fde-plans" \
+      || log "could not bind-mount $REPO_DIR/.fde-plans (needs passwordless sudo)"
+  fi
+fi
+
 # 7. Team plugins (Ona only): enable everything in plugins.txt (fde, …) at user scope, so every
 #    box has them. `just enable-claude-plugin` alone writes the project settings of one checkout.
 if [ "${IS_ON_ONA:-}" = "true" ] || [ -d /workspaces ] || [ -f /etc/profile.d/ona-secrets.sh ]; then

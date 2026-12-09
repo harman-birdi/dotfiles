@@ -26,10 +26,14 @@ Every reply follows the same shape so Harman can scan it across many sessions.
    check passes before you call a solution ready. Other diagram types (sequence, journey, state,
    Mermaid in general) only when he asks. Skip diagrams for simple answers.
 4. **Tables** for comparisons of 3+ items or anything with several attributes.
-5. **Length.** Aim for under 25 lines before the TL;DR. Longer content goes into a file (a plan,
+5. **Linking files.** The app's file pane opens only real paths under the session folder. On Ona,
+   files in `~/.claude/fde-plans/` are also at `/workspaces/obsidian/.fde-plans/` (bind mount from
+   install.sh): link that path, e.g. `[FDE-842.md](.fde-plans/FDE-842.md)`. Put other deliverables
+   there too, never in `/tmp` or the scratchpad.
+6. **Length.** Aim for under 25 lines before the TL;DR. Longer content goes into a file (a plan,
    notes) and the reply links to it.
-6. **Times** in Pacific Time, labelled PT.
-7. **Last line:** `TL;DR: <one or two lines>`.
+7. **Times** in Pacific Time, labelled PT.
+8. **Last line:** `TL;DR: <one or two lines>`.
 
 # Models
 
